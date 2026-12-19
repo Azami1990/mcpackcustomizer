@@ -101,7 +101,7 @@
       "optional": true,
       "default": true,
       "requires": ["ComplementaryUnbound", "Euphoria Patches"],
-      "description": "The YouTuber's exact shader settings. The file name does not matter, it just has to be a .txt in shaderpacks/."
+      "description": "HamCorp's exact shader settings. The file name does not matter, it just has to be a .txt in shaderpacks/."
     }
   ],
 

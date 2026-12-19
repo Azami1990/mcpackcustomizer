@@ -4,7 +4,7 @@ _Notiz vom 2026-11-29, erweitert am 2026-11-30_
 
 ## Worum es geht
 
-Ein YouTuber hat seine GTNH-Einstellungen (Zusatz-Mods und Config-Änderungen) als Anleitung geteilt. Für viele ist die Anleitung zu kompliziert. Außerdem soll das Updaten auf eine neue Packversion einfacher werden: Man installiert das neue Pack und startet das Tool, und alle eigenen Anpassungen landen wieder an ihrem Platz.
+HamCorp hat GTNH-Einstellungen (Zusatz-Mods und Config-Änderungen) als Anleitung geteilt. Für viele ist die Anleitung zu kompliziert. Außerdem soll das Updaten auf eine neue Packversion einfacher werden: Man installiert das neue Pack und startet das Tool, und alle eigenen Anpassungen landen wieder an ihrem Platz.
 
 Das Tool ist **nicht an ein bestimmtes Pack gebunden**. Es kennt nur übliche Minecraft-Ordner (`mods/`, `config/`, `shaderpacks/` …) und eine Config-Datei („Profil“), die beschreibt, was zu tun ist. Ein GTNH-Profil ist nur ein Beispiel.
 
@@ -107,7 +107,7 @@ Das Beispiel-Profil wurde gegen die entpackten Instanzen in `gtnh_versionen/` ge
 
 - **Direktlinks** für BetterFoliage, DistantHorizons, FlashbackNH und RWG2 stehen im Profil.
 - **Distant Horizons gehört auch auf den Server**, damit er die Chunk-Daten an die Clients streamt. Sonst sieht man nur Chunks, die der Client selbst geladen hat.
-- **Shader-Einstellungen:** Der Dateiname ist egal, es muss nur eine `.txt` in `shaderpacks/` liegen. Die Datei des YouTubers liegt unter [profiles/gtnh-2.9/shaderpacks/](profiles/gtnh-2.9/shaderpacks/) und wird über `files` kopiert.
+- **Shader-Einstellungen:** Der Dateiname ist egal, es muss nur eine `.txt` in `shaderpacks/` liegen. Die Datei von HamCorp liegt unter [profiles/gtnh-2.9/shaderpacks/](profiles/gtnh-2.9/shaderpacks/) und wird über `files` kopiert.
 - **`shaders.properties`** (Plural; im Guide steht „shader.properties“) (für `separateAo=false`) liegt **nicht in der Zip**. Euphoria Patches legt beim ersten Start einen entpackten Ordner an, die Datei liegt dann unter `.minecraft/shaderpacks/ComplementaryUnbound_r5.9.3 + EuphoriaPatches_1.10.5/shaders/shaders.properties`. Das Tool muss also keine Zips bearbeiten.
   - Die Datei entsteht erst beim ersten Start. Die Regel „fehlende Config, also Hinweis zum ersten Start“ deckt das ab, weil Shader und Euphoria vorher in Schritt 2 installiert werden.
   - Im Profil steht das Muster `ComplementaryUnbound_* + EuphoriaPatches_*`, damit es auch für spätere Versionen passt. Passt es auf mehrere Ordner, z. B. weil noch eine alte gepatchte Version herumliegt, fragt das Tool, welcher gemeint ist.
@@ -117,7 +117,7 @@ Das Beispiel-Profil wurde gegen die entpackten Instanzen in `gtnh_versionen/` ge
 - **Weitergeben über GitHub:** Alle Mods und der Shader werden per Link geladen, es werden keine Jars bzw. Zips mitgeliefert. Für ComplementaryUnbound und Euphoria Patches gibt es Direktlinks über die Modrinth-CDN. CurseForge bietet keine, Modrinth schon, über die Version-API (`api.modrinth.com/v2/project/<slug>/version`).
   - **Lizenzen:** Complementary hat eine eigene Lizenz (`LicenseRef-Custom`), Euphoria Patches steht unter MPL-2.0. Mit den Links stellt sich die Frage nach dem Mitliefern nicht mehr.
   - **Shader und Euphoria gehören zusammen:** Jede Euphoria-Version gehört zu genau einer Shader-Version, z. B. `1.10.5-r5.9.3` zu `r5.9.3` und `1.11.x-r5.10` zu `r5.10`. Beide müssen gemeinsam aktualisiert werden.
-  - Die Shader-Einstellungsdatei (`.txt`) liegt im Repo bei, sie stammt vom YouTuber. Ihn als Quelle nennen.
+  - Die Shader-Einstellungsdatei (`.txt`) liegt im Repo bei, sie stammt von HamCorp. HamCorp als Quelle nennen.
 
 ## Noch offen
 
