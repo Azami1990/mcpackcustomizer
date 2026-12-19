@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Pack Customizer</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f3; --panel: #ffffff; --text: #1d211c; --dim: #5f675d; --line: #d5d9d2;
+  --accent: #2f7137; --on-accent: #ffffff;
+  --add: #24702d; --warn: #8a5a00; --err: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161916; --panel: #1f231f; --text: #e4e8e2; --dim: #a0a89d; --line: #394038;
+    --accent: #7cc784; --on-accent: #10210f;
+    --add: #8bd693; --warn: #e8bd62; --err: #ff9b92;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+h1 { font-size: 21px; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 10px; }
+header button { margin-left: auto; }
+.dim { color: var(--dim); }
+.error { color: var(--err); }
+#check, #fatal, #browserInfo { overflow-wrap: anywhere; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+.row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px 12px; align-items: start; margin-bottom: 12px; }
+.row:last-child { margin-bottom: 0; }
+.row > label, .row > .label { padding-top: 6px; }
+.row > div:not(.inline) > * + * { margin-top: 6px; }
+.inline { display: flex; gap: 8px; }
+.inline > input { flex: 1; min-width: 0; }
+input[type=text], select { width: 100%; font: inherit; padding: 6px 8px; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: inherit; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.option { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 6px 0; }
+.option input { margin: 4px 0 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.option span { display: block; overflow-wrap: anywhere; }
+.option .dim { font-size: 13px; }
+.option.off { opacity: .5; }
+.choice { padding: 6px 0 6px 28px; }
+.choice select { margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+#prompt { border: 2px solid var(--accent); }
+#promptText { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+#log { margin: 0; max-height: 60vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 ui-monospace, Consolas, monospace; }
+#log .add { color: var(--add); } #log .same { color: var(--dim); } #log .warn { color: var(--warn); } #log .err { color: var(--err); font-weight: 600; } #log .head { font-weight: 700; }
+dialog { width: min(640px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: inherit; padding: 18px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+#entries { height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; }
+#entries button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 5px 10px; overflow-wrap: anywhere; }
+#entries button:hover { background: var(--bg); }
+#entries button.file { font-weight: 600; }
+.right { justify-content: flex-end; margin: 0; }
+@media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MC Pack Customizer</h1><span class="dim" id="version"></span>
+    <button id="quit" type="button">Quit</button>
+  </header>
+  <p class="error" id="fatal" role="alert" hidden></p>
+
+  <div id="app" hidden>
+    <section>
+      <div class="row">
+        <label for="path">Folder</label>
+        <div>
+          <select id="instances" aria-label="Prism Launcher instances" hidden></select>
+          <div class="inline">
+            <input type="text" id="path" spellcheck="false" autocomplete="off" placeholder="Instance or server folder">
+            <button type="button" id="browsePath">Browse…</button>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <label for="profile">Profile</label>
+        <div class="inline">
+          <select id="profile"></select>
+          <button type="button" id="browseProfile">Browse…</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="update">Update: never touches world settings</option>
+          <option value="new">New setup: also applies world settings such as the level type</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="side">Side</label>
+        <select id="side">
+          <option value="">Detect automatically</option>
+          <option value="client">Client</option>
+          <option value="server">Server</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="label"></span>
+        <div id="check" class="dim" role="status"></div>
+      </div>
+    </section>
+
+    <section id="questions" hidden>
+      <h2>Optional parts</h2>
+      <div id="questionList"></div>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="dry">Dry run</button>
+      <button type="button" id="apply" class="primary">Apply</button>
+      <span class="dim">Close the game or server first. A dry run only shows what would change.</span>
+    </div>
+
+    <section id="prompt" role="alertdialog" aria-labelledby="promptText" hidden>
+      <p id="promptText"></p>
+      <select id="promptChoice" hidden></select>
+      <div class="actions right" id="promptButtons"></div>
+    </section>
+
+    <section id="output" hidden>
+      <h2 id="status" role="status"></h2>
+      <pre id="log" tabindex="0" aria-label="Log"></pre>
+    </section>
+  </div>
+</main>
+
+<dialog id="browser" aria-labelledby="browserTitle">
+  <h2 id="browserTitle"></h2>
+  <div class="inline">
+    <input type="text" id="browserPath" spellcheck="false" autocomplete="off" aria-label="Current folder">
+    <button type="button" id="browserGo">Go</button>
+  </div>
+  <div id="entries"></div>
+  <p id="browserInfo" class="dim" role="status"></p>
+  <div class="actions right">
+    <button type="button" id="browserCancel">Cancel</button>
+    <button type="button" id="browserUse" class="primary">Use this folder</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const token = location.hash.slice(1);
+
+async function api(path, body) {
+  const opt = { headers: { "X-Token": token } };
+  if (body !== undefined) {
+    opt.method = "POST";
+    opt.body = JSON.stringify(body);
+  }
+  let res;
+  try {
+    res = await fetch("/api/" + path, opt);
+  } catch {
+    throw new Error("The program is not running any more. Start it again.");
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function el(tag, props, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+}
+
+function fatal(message) {
+  $("fatal").textContent = message;
+  $("fatal").hidden = false;
+}
+
+// ---- options ----
+
+let valid = false;   // the last inspect succeeded for what is selected now
+let busy = false;    // a run is going
+let questions = [];
+let inspectID = 0;
+const picked = new Map(); // "profile|question" -> what the user chose here
+
+function request() {
+  return { path: $("path").value.trim(), profile: $("profile").value, mode: $("mode").value, side: $("side").value };
+}
+
+function updateButtons() {
+  $("dry").disabled = $("apply").disabled = busy || !valid;
+}
+
+async function inspect() {
+  const id = ++inspectID;
+  valid = false;
+  updateButtons();
+  const q = request();
+  const check = $("check");
+  check.className = "dim";
+  if (!q.path || !q.profile) {
+    check.textContent = q.path ? "Choose a profile." : "Choose a folder.";
+    showQuestions([]);
+    return;
+  }
+  check.textContent = "Checking…";
+  try {
+    const info = await api("inspect", q);
+    if (id !== inspectID) return;
+    check.textContent = (info.side === "server" ? "Server: " : "Client: ") + info.gameDir;
+    showQuestions(info.questions);
+    valid = true;
+  } catch (e) {
+    if (id !== inspectID) return;
+    check.className = "error";
+    check.textContent = e.message;
+    showQuestions([]);
+  }
+  updateButtons();
+}
+
+let inspectTimer;
+function inspectSoon() {
+  inspectID++; // a check still under way is for the old path
+  valid = false;
+  updateButtons();
+  clearTimeout(inspectTimer);
+  inspectTimer = setTimeout(inspect, 400);
+}
+
+const pickKey = q => $("profile").value + "|" + q.id;
+
+function showQuestions(list) {
+  questions = list;
+  for (const q of list) {
+    if (!picked.has(pickKey(q))) continue;
+    if (q.options) q.value = picked.get(pickKey(q));
+    else q.checked = picked.get(pickKey(q));
+  }
+  $("questions").hidden = list.length === 0;
+  $("questionList").replaceChildren(...list.map(q => {
+    if (q.options) {
+      const select = el("select", {}, ...q.options.map(o => el("option", { value: o.value, textContent: o.label ? o.label + " (" + o.value + ")" : o.value })));
+      select.value = q.value;
+      select.onchange = () => { q.value = select.value; picked.set(pickKey(q), q.value); };
+      q.input = select;
+      q.row = el("div", { className: "choice" }, el("label", {}, q.label, select));
+    } else {
+      const box = el("input", { type: "checkbox", checked: q.checked });
+      box.onchange = () => { q.checked = box.checked; picked.set(pickKey(q), q.checked); updateNeeds(); };
+      q.input = box;
+      const text = el("div", {}, el("span", { textContent: q.label }));
+      if (q.description) text.append(el("span", { className: "dim", textContent: q.description }));
+      q.row = el("label", { className: "option" }, box, text);
+    }
+    return q.row;
+  }));
+  updateNeeds();
+}
+
+// A question is greyed out while something it depends on is switched off.
+function updateNeeds() {
+  const byID = new Map(questions.map(q => [q.id, q]));
+  for (const q of questions) {
+    const on = (q.needs || []).every(id => byID.get(id)?.checked);
+    q.input.disabled = !on;
+    q.row.classList.toggle("off", !on);
+  }
+}
+
+async function start(dryRun) {
+  const q = request();
+  q.dryRun = dryRun;
+  q.choices = {};
+  q.values = {};
+  for (const x of questions) {
+    if (x.options) q.values[x.id] = x.value;
+    else q.choices[x.id] = x.checked;
+  }
+  $("dry").disabled = $("apply").disabled = true; // the first event takes over
+  try {
+    await api("run", q);
+  } catch (e) {
+    updateButtons();
+    $("check").className = "error";
+    $("check").textContent = e.message;
+  }
+}
+
+// ---- run ----
+
+const statusText = {
+  running: dry => dry ? "Dry run in progress…" : "Working…",
+  waiting: () => "Waiting for your answer",
+  done: dry => dry ? "Dry run finished, nothing was changed" : "Finished",
+  failed: () => "Finished with errors, see below",
+  cancelled: () => "Cancelled",
+};
+const lineClass = { "+": "add", "=": "same", "-": "same", "!": "warn", "x": "err" };
+let shownRun = -1, shownPrompt = 0, rest = "", ended = false;
+
+function onEvent(e) {
+  if (e.run !== shownRun || e.from === 0) {
+    shownRun = e.run;
+    rest = "";
+    $("log").replaceChildren();
+  }
+  const wasBusy = busy;
+  busy = e.status === "running" || e.status === "waiting";
+  updateButtons();
+  $("output").hidden = e.status === "idle";
+  if (e.status !== "idle") $("status").textContent = statusText[e.status](e.dryRun);
+  appendLog(e.text, !busy);
+  showPrompt(e.prompt);
+  if (wasBusy && !busy && !e.dryRun) inspect();
+}
+
+function appendLog(text, last) {
+  const log = $("log");
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
+  const lines = (rest + text).split("\n");
+  rest = lines.pop();
+  if (last && rest) { lines.push(rest); rest = ""; }
+  for (const line of lines) {
+    const m = /^  ([+=\-!x]) /.exec(line);
+    const cls = m ? lineClass[m[1]] : line.startsWith("== ") ? "head" : /^(Internal e|E)rror: /.test(line) ? "err" : "";
+    log.append(el("span", { className: cls, textContent: line + "\n" }));
+  }
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+
+function showPrompt(p) {
+  $("prompt").hidden = !p;
+  if (!p) { shownPrompt = 0; return; }
+  if (p.id === shownPrompt) return;
+  shownPrompt = p.id;
+  $("promptText").textContent = p.text;
+  const choice = $("promptChoice");
+  choice.hidden = p.kind !== "choose";
+  choice.replaceChildren(...(p.options || []).map(o => el("option", { value: o.value, textContent: o.label || o.value })));
+  if (p.default && p.kind === "choose") choice.value = p.default;
+
+  const send = async body => {
+    for (const b of $("promptButtons").children) b.disabled = true;
+    try { await api("answer", { id: p.id, ...body }); } catch (e) {
+      fatal(e.message);
+      for (const b of $("promptButtons").children) b.disabled = false;
+    }
+  };
+  const button = (label, primary, body) => el("button", { type: "button", textContent: label, className: primary ? "primary" : "", onclick: () => send(body()) });
+  const buttons = [button("Stop here", false, () => ({ cancel: true }))];
+  if (p.kind === "confirm") {
+    buttons.push(button("No", p.default === "no", () => ({ value: "no" })), button("Yes", p.default === "yes", () => ({ value: "yes" })));
+  } else if (p.kind === "choose") {
+    buttons.push(button("Use this", true, () => ({ value: choice.value })));
+  } else {
+    buttons.push(button("Continue", true, () => ({ value: "" })));
+  }
+  $("promptButtons").replaceChildren(...buttons);
+  $("prompt").scrollIntoView({ block: "center" });
+  // Not while typing: the next key would answer the question.
+  if (!document.activeElement.matches("input, select")) $("promptButtons").querySelector(".primary").focus({ preventScroll: true });
+}
+
+// ---- folder browser ----
+
+let browsing = "";    // "path" or "profile"
+let browserID = 0;
+let browserDir = "";  // the folder shown, not what is being typed
+
+async function go(path) {
+  const id = ++browserID;
+  $("browserUse").disabled = true;
+  const info = $("browserInfo");
+  info.className = "dim";
+  info.textContent = "Reading…";
+  let l;
+  try {
+    l = await api("list?path=" + encodeURIComponent(path));
+  } catch (e) {
+    if (id !== browserID) return;
+    info.className = "error";
+    info.textContent = e.message;
+    return;
+  }
+  if (id !== browserID) return;
+  $("browserPath").value = browserDir = l.path;
+  const rows = [];
+  if (l.path) rows.push(el("button", { type: "button", textContent: "↑ Up", onclick: () => go(l.parent) }));
+  for (const d of l.dirs) rows.push(el("button", { type: "button", textContent: "📁 " + d.name, onclick: () => go(d.path) }));
+  if (browsing === "profile") {
+    for (const f of l.files) rows.push(el("button", { type: "button", className: "file", textContent: f.name, onclick: () => { useProfile(f.path); $("browser").close(); } }));
+  }
+  $("entries").replaceChildren(...rows);
+  $("entries").scrollTop = 0;
+  info.textContent = browsing === "profile" ? "Click a .json file to use it." :
+    l.side ? "This is a " + l.side + " folder." : "Open your instance or server folder.";
+  $("browserUse").disabled = !l.side;
+}
+
+async function browse(what) {
+  browsing = what;
+  $("browserTitle").textContent = what === "path" ? "Choose your instance or server folder" : "Choose a profile";
+  $("browserUse").hidden = what !== "path";
+  $("entries").replaceChildren();
+  $("browserPath").value = "";
+  $("browser").showModal();
+  const current = what === "path" ? $("path").value.trim() : $("profile").value.replace(/[\\/][^\\/]*$/, "");
+  await go(current);
+  if (current && !$("entries").children.length) go("");
+}
+
+function useProfile(path, name) {
+  const select = $("profile");
+  if (![...select.options].some(o => o.value === path)) select.append(el("option", { value: path, textContent: name || path }));
+  select.value = path;
+  inspect();
+}
+
+function setPath(path) {
+  $("path").value = path;
+  $("instances").value = path;
+  if ($("instances").selectedIndex < 0) $("instances").value = "";
+  inspect();
+}
+
+// ---- start ----
+
+async function init() {
+  if (!token) return fatal("Open the address that the program shows in its window.");
+  let s;
+  try { s = await api("start"); } catch (e) { return fatal(e.message); }
+  $("version").textContent = s.version;
+  if (s.instances.length) {
+    $("instances").append(el("option", { value: "", textContent: "Prism Launcher instances…" }), ...s.instances.map(i => el("option", { value: i.path, textContent: i.name })));
+    $("instances").hidden = false;
+  }
+  const names = s.profiles.map(p => p.name);
+  for (const p of s.profiles) {
+    const twice = names.filter(n => n === p.name).length > 1;
+    $("profile").append(el("option", { value: p.path, textContent: p.name + (p.error ? " (cannot be read)" : twice ? " – " + p.path : "") }));
+  }
+  // Nothing is preselected among several profiles: the wrong one would be
+  // applied too easily.
+  if (s.profiles.length !== 1) $("profile").prepend(el("option", { value: "", textContent: s.profiles.length ? "Choose a profile…" : "No profiles found, use Browse…" }));
+  $("profile").selectedIndex = 0;
+  if (s.profile && s.profiles.length) $("profile").value = s.profiles[0].path;
+  if (s.mode) $("mode").value = s.mode;
+  $("side").value = s.side;
+
+  $("instances").onchange = () => { if ($("instances").value) setPath($("instances").value); };
+  $("path").oninput = () => { $("instances").value = ""; inspectSoon(); };
+  for (const id of ["profile", "mode", "side"]) $(id).onchange = inspect;
+  $("browsePath").onclick = () => browse("path");
+  $("browseProfile").onclick = () => browse("profile");
+  $("browserGo").onclick = () => go($("browserPath").value.trim());
+  $("browserPath").onkeydown = e => { if (e.key === "Enter") go($("browserPath").value.trim()); };
+  $("browserCancel").onclick = () => $("browser").close();
+  $("browserUse").onclick = () => { setPath(browserDir); $("browser").close(); };
+  $("dry").onclick = () => start(true);
+  $("apply").onclick = () => start(false);
+  $("app").hidden = false;
+  setPath(s.path);
+
+  const events = new EventSource("/api/events?token=" + encodeURIComponent(token));
+  events.onmessage = m => { $("fatal").hidden = true; onEvent(JSON.parse(m.data)); };
+  events.onerror = () => { if (!ended) fatal("Lost the connection to the program. If its window is closed, start it again."); };
+  $("quit").onclick = async () => {
+    try { await api("quit", {}); } catch (e) { return fatal(e.message); }
+    ended = true;
+    events.close();
+    $("app").hidden = $("quit").hidden = $("fatal").hidden = true;
+    document.querySelector("main").append(el("p", { textContent: "The program has ended. You can close this page." }));
+  };
+}
+init();
+</script>
+</body>
+</html>

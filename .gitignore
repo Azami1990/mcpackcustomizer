@@ -1,0 +1,23 @@
+# Local test data (unpacked modpacks)
+gtnh_versionen/
+
+# Profiles are private by default, because they may contain server addresses,
+# player names or key bindings. List the ones to publish here.
+profiles/*
+!profiles/gtnh-2.9/
+
+# Created next to a profile when the tool runs
+profiles/*/answers.json
+profiles/*/backups/
+profiles/*/downloads/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Build output
+dist/
+*.exe
+/mcpackcustomizer
+
+# oh-my-claudecode runtime state
+.omc/

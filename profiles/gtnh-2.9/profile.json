@@ -1,0 +1,244 @@
+{
+  "name": "GTNH 2.9 comfort setup",
+  "credits": "Mod selection and settings based on a guide shared by HamCorp",
+  "pack": "GT New Horizons 2.9.x",
+
+  "firstStartHint": "Start the game or server once so it creates all config files. Client: wait for the main menu, then close it. Server: wait until it has finished starting, then stop it.",
+
+  "newSetup": {
+    "deleteServerWorld": true
+  },
+
+  "mods": [
+    {
+      "name": "BetterFoliage",
+      "version": "1.2.4",
+      "target": "mods",
+      "side": "client",
+      "optional": true,
+      "default": true,
+      "description": "Nicer grass and leaves. Newer versions exist but are untested.",
+      "page": "https://github.com/Kynake/BetterFoliage/releases/#release-1.2.4",
+      "url": "https://github.com/Kynake/BetterFoliage/releases/download/1.2.4/BetterFoliage-LegacyEdition-1.2.4.jar",
+      "match": "BetterFoliage-LegacyEdition-*.jar"
+    },
+    {
+      "name": "DistantHorizons",
+      "version": "upstream-preview8-rple-biomes",
+      "target": "mods",
+      "side": "both",
+      "optional": true,
+      "default": true,
+      "description": "Long view distance through level-of-detail rendering (GTNH fork). Also belongs on the server, so it streams chunk data to clients; otherwise you only see chunks your client has loaded itself.",
+      "page": "https://github.com/GTNewHorizons/DistantHorizons/releases#release-upstream-preview8-rple-biomes",
+      "url": "https://github.com/GTNewHorizons/DistantHorizons/releases/download/upstream-preview8-rple-biomes/DistantHorizons-upstream-preview8-rple-biomes.jar",
+      "match": "DistantHorizons-*.jar"
+    },
+    {
+      "name": "FlashbackNH",
+      "version": "0.4.0",
+      "target": "mods",
+      "side": "client",
+      "optional": true,
+      "default": false,
+      "description": "Replay mod for cinematic recordings. Still in active development.",
+      "page": "https://github.com/Flurben/FlashbackNH/releases/tag/0.4.0",
+      "url": "https://github.com/Flurben/FlashbackNH/releases/download/0.4.0/flashbacknh-0.4.0.jar",
+      "match": "flashbacknh-*.jar"
+    },
+    {
+      "name": "RWG2",
+      "version": "2.0.9",
+      "target": "mods",
+      "side": "both",
+      "optional": true,
+      "default": true,
+      "description": "Newer Realistic World Gen 2. GTNH 2.9.0 ships rwg2-2.0.6.jar, which gets replaced. From 2.9.1 on, 2.0.9 is already included.",
+      "page": "https://github.com/GTNewHorizons/Realistic-World-Gen-2/releases#release-2.0.9",
+      "url": "https://github.com/GTNewHorizons/Realistic-World-Gen-2/releases/download/2.0.9/rwg2-2.0.9.jar",
+      "match": "rwg2-*.jar"
+    },
+    {
+      "name": "ComplementaryUnbound",
+      "version": "r5.9.3",
+      "target": "shaderpacks",
+      "side": "client",
+      "optional": true,
+      "default": false,
+      "description": "Shaders, purely cosmetic. The zip goes into shaderpacks/, not mods/.",
+      "page": "https://modrinth.com/shader/complementary-unbound",
+      "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/B1kyfoUZ/ComplementaryUnbound_r5.9.3.zip",
+      "match": "ComplementaryUnbound_*.zip"
+    },
+    {
+      "name": "Euphoria Patches",
+      "version": "1.10.5-r5.9.3",
+      "target": "mods",
+      "side": "client",
+      "requires": ["ComplementaryUnbound"],
+      "description": "Installed together with ComplementaryUnbound. Fixes odd lighting interactions. Its version must match the shader version (r5.9.3).",
+      "page": "https://modrinth.com/mod/euphoria-patches",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/3HotjtC0/EuphoriaPatcher-1.10.5-r5.9.3-forge1.7.10.jar",
+      "match": "EuphoriaPatcher-*-forge1.7.10.jar"
+    }
+  ],
+  
+    "toggles": [
+    {
+      "name": "DefaultServerList",
+      "side": "client",
+      "match": "defaultserverlist-*.jar",
+      "enabled": false,
+      "description": "Stops the pack from adding the public GTNH servers to the multiplayer list."
+    }
+  ],
+
+  "files": [
+    {
+      "source": "shaderpacks/ComplementaryUnbound_r5.9.3__EuphoriaPatches_1.10.5.txt",
+      "target": "shaderpacks",
+      "side": "client",
+      "optional": true,
+      "default": true,
+      "requires": ["ComplementaryUnbound", "Euphoria Patches"],
+      "description": "The YouTuber's exact shader settings. The file name does not matter, it just has to be a .txt in shaderpacks/."
+    }
+  ],
+
+  "configs": [
+    {
+      "file": "config/enderio/EnderIO.cfg",
+      "side": "both",
+      "description": "Travel anchors: shorter cooldown, much longer range.",
+      "settings": {
+        "travelAnchorCooldown": 10,
+        "travelAnchorMaxDistance": 2048
+      }
+    },
+    {
+      "file": "config/findit.cfg",
+      "side": "both",
+      "description": "Larger search radius for FindIt.",
+      "settings": { "SearchRadius": "64" }
+    },
+    {
+      "file": "config/freecam-gtnh.cfg",
+      "side": "both",
+      "description": "Freecam without collision, stays on when taking damage, with full brightness.",
+      "settings": {
+        "collisionMode": "NONE",
+        "disableOnDamage": false,
+        "fullBright": true
+      }
+    },
+    {
+      "file": "config/GregTech/Pollution.cfg",
+      "side": "both",
+      "optional": true,
+      "default": true,
+      "description": "Turn GregTech pollution off completely.",
+      "settings": { "Activate Pollution": false }
+    },
+    {
+      "file": "config/GregTech/WorldGeneration.cfg",
+      "side": "both",
+      "description": "No underground dirt and gravel veins.",
+      "settings": {
+        "generateUndergroundDirtGen": false,
+        "generateUndergroundGravelGen": false
+      }
+    },
+    {
+      "file": "config/hodgepodge.cfg",
+      "side": "both",
+      "optional": true,
+      "default": true,
+      "description": "Adds a third F1 state that shows only your hand. Does not work with shaders yet.",
+      "settings": { "f1ShowHand": true }
+    },
+    {
+      "file": "config/lootgames/games/game_of_light.cfg",
+      "side": "both",
+      "description": "Disable the LootGames puzzle 'Game of Light'.",
+      "settings": { "weight": 0 }
+    },
+    {
+      "file": "config/lootgames/games/sudoku.cfg",
+      "side": "both",
+      "description": "Disable the LootGames puzzle 'Sudoku'.",
+      "settings": { "weight": 0 }
+    },
+    {
+      "file": "config/OpenBlocks.cfg",
+      "side": "both",
+      "description": "OpenBlocks settings from the guide.",
+      "settings": {
+        "ignoreAllBlocks": true,
+        "searchDistance": 40
+      }
+    },
+    {
+      "file": "config/rwg2.cfg",
+      "side": "both",
+      "description": "Larger biomes.",
+      "settings": { "Biome Size Multiplier": "1.7" }
+    },
+    {
+      "file": "serverutilities/serverutilities.cfg",
+      "side": "both",
+      "description": "Back up only claimed chunks, every 10 minutes. Ranks and chunk claiming on.",
+      "settings": {
+        "only_backup_claimed_chunks": true,
+        "backup_entire_regions_with_claims": true,
+        "backup_timer": "10m",
+        "delete_custom_name_backups": false,
+        "ranks/enabled": true,
+        "chunk_claiming": true,
+		"backups/excluded_backup_files": [
+          "saves/$WORLDNAME/**/DistantHorizons.sqlite",
+          "saves/$WORLDNAME/**/DistantHorizons.sqlite-wal",
+          "saves/$WORLDNAME/**/DistantHorizons.sqlite-shm",
+          "World/data/DistantHorizons.sqlite",
+          "World/data/DistantHorizons.sqlite-wal",
+          "World/data/DistantHorizons.sqlite-shm"
+        ]
+      }
+    },
+    {
+      "file": "serverutilities/server/ranks.txt",
+      "format": "ranks",
+      "ranks": ["*"],
+      "side": "both",
+      "description": "2000 claimed and chunk-loaded chunks for every rank. Needed in singleplayer too.",
+      "settings": {
+        "serverutilities.claims.max_chunks": 2000,
+        "serverutilities.chunkloader.max_chunks": 2000
+      }
+    },
+    {
+      "file": "server.properties",
+      "format": "properties",
+      "side": "server",
+      "only": "new",
+      "description": "World type for RWG2.",
+      "ask": {
+        "level-type": {
+          "question": "Which world type?",
+          "options": [
+            { "value": "RWG2_CONTINENTS", "label": "RWG2 with oceans" },
+            { "value": "RWG2", "label": "RWG2 without oceans" }
+          ],
+          "default": "RWG2_CONTINENTS"
+        }
+      }
+    },
+    {
+      "file": "shaderpacks/ComplementaryUnbound_* + EuphoriaPatches_*/shaders/shaders.properties",
+      "format": "properties",
+      "side": "client",
+      "requires": ["ComplementaryUnbound", "Euphoria Patches"],
+      "description": "Required by the guide. Euphoria Patches creates this folder on the first start.",
+      "settings": { "separateAo": false }
+    }
+  ]
+}
